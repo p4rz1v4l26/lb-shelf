@@ -5,3 +5,4 @@ stores/
 .vercel/
 .wrangler/
 .vercel
+.DS_Store
