@@ -1,0 +1,9 @@
+server.js
+worker
+stores
+.env
+.tmdb-cache.json
+wrangler.toml
+.assetsignore
+.wrangler
+.DS_Store

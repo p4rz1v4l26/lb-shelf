@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lb-Shelf : a Letterboxd video store</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📼</text></svg>" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/",
+    "fflate": "./vendor/fflate.js"
+  }
+}
+</script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="screen">
+    <div class="lobby-card">
+      <div class="logo"><span class="logo-tag">ビデオ</span><h1>Lb-Shelf</h1></div>
+      <p class="jp-sub">レンタルビデオ · 映画の棚</p>
+      <p class="tagline">Walk through anyone's Letterboxd like an old neighbourhood video shop.</p>
+
+      <form id="userForm" class="row">
+        <span class="at">letterboxd.com/</span>
+        <input id="username" type="text" placeholder="username" autocomplete="off" spellcheck="false" maxlength="40" />
+        <button type="submit" class="btn primary">Open store</button>
+      </form>
+      <p class="hint">Opens their full history if they've shared their store here; otherwise their ~50 most recent diary entries.</p>
+
+      <div class="or"><span>or stock the whole store</span></div>
+
+      <label id="drop" class="drop">
+        <input id="fileInput" type="file" accept=".zip,.csv" multiple hidden />
+        <strong>Drop your Letterboxd export here</strong>
+        <span>One .zip with every film you've ever logged</span>
+      </label>
+      <p class="get-export">Get it at <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com/settings/data</a> → <b>Export your data</b></p>
+
+      <div class="privacy">
+        <p><b>Don't worry, this is safe.</b> The export doesn't contain your password and doesn't give anyone access to your Letterboxd account. It's just spreadsheets of your films, ratings, diary, reviews and likes. Lb-Shelf ignores everything else in it, except your username and Top 4.</p>
+        <p>The file is opened right here in your browser and the store is kept <b>only in this browser</b>. Your export is never uploaded; the only thing sent out is film titles, to fetch posters.</p>
+        <label class="share"><input id="shareBox" type="checkbox" /> Also share my store on this site, so anyone can open it from my username</label>
+      </div>
+
+      <button id="demoBtn" class="btn ghost">Walk the demo store</button>
+
+      <details class="settings">
+        <summary>Poster settings</summary>
+        <label id="tmdbRow">TMDB API key <em>(only used when there's no server.js)</em>
+          <input id="tmdbKey" type="password" placeholder="v3 key or v4 read token" autocomplete="off" />
+        </label>
+        <label>Proxy URL <em>(only if this page isn't served by server.js)</em>
+          <input id="proxyUrl" type="text" placeholder="https://shelf-life.yourname.workers.dev" autocomplete="off" />
+        </label>
+      </details>
+
+      <p id="posterBadge" class="badge"></p>
+      <div id="posterSetup" class="poster-setup hidden">
+        <input id="serverKey" type="password" placeholder="Paste your TMDB API key" autocomplete="off" />
+        <button id="saveKey" type="button" class="btn primary">Save</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+
+      <footer class="credits">
+        <a class="tmdb" href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="img/tmdb-logo.svg" alt="TMDB" /></a>
+        <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Posters and film data come from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.</p>
+        <p>Not affiliated with or endorsed by Letterboxd. Diaries come from each member's public Letterboxd RSS feed or their own data export.</p>
+        <p class="made">Created with <span class="heart">♥</span> by P4RZ1V4L <sub>(with a lil help of Claude)</sub></p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- LOADING -->
+  <section id="loading" class="screen hidden">
+    <div class="vcr">
+      <div class="vcr-text">再生 ▶ PLAY</div>
+      <div id="loadMsg" class="vcr-sub">Stocking shelves…</div>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+    <div id="hoverLabel"></div>
+    <div id="inspectHelp" class="hidden">
+      <kbd>Click</kbd> flip &nbsp;·&nbsp; <kbd>Mouse</kbd> turn &nbsp;·&nbsp; <kbd>E</kbd> / <kbd>Right-click</kbd> put back &nbsp;·&nbsp; <kbd>T</kbd> Top 4 &nbsp;·&nbsp; <kbd>L</kbd> Letterboxd
+    </div>
+    <canvas id="minimap" width="200" height="200"></canvas>
+    <div id="storeTag"></div>
+    <div id="toast" class="hidden"></div>
+    <div id="keysHint"><kbd>WASD</kbd> walk · <kbd>Shift</kbd> run · <kbd>Click</kbd> pick up · <kbd>/</kbd> find a film · <kbd>Esc</kbd> menu</div>
+  </div>
+
+  <!-- PAUSE -->
+  <section id="pause" class="screen hidden">
+    <div class="lobby-card small">
+      <h2 class="pause-title">一時停止 <small>PAUSED</small></h2>
+      <button id="resumeBtn" class="btn primary wide">Back to the aisles</button>
+      <label class="sel">Arrange shelves by
+        <select id="groupBy">
+          <option value="rating">Rating</option>
+          <option value="decade">Release decade</option>
+          <option value="watched">Year watched</option>
+          <option value="alpha">A–Z</option>
+        </select>
+      </label>
+      <button id="findBtn" class="btn ghost wide">Find a film <kbd>/</kbd></button>
+      <button id="leaveBtn" class="btn ghost wide">Leave the store</button>
+      <p class="hint">WASD / arrows to walk, Shift to run, mouse to look.<br/>Click a case to pick it up, then click again to read the back.</p>
+      <footer class="credits small">
+        <a class="tmdb" href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="img/tmdb-logo.svg" alt="TMDB" /></a>
+        <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with Letterboxd.</p>
+        <p class="made">Created with <span class="heart">♥</span> by P4RZ1V4L <sub>(with a lil help of Claude)</sub></p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="search" class="screen hidden">
+    <div class="lobby-card small search-card">
+      <input id="searchInput" type="text" placeholder="Search the shelves…" autocomplete="off" spellcheck="false" />
+      <ul id="searchResults"></ul>
+      <p class="hint"><kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> walk there · <kbd>Esc</kbd> close</p>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

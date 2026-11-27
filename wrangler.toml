@@ -1,0 +1,15 @@
+# Free hosting on Cloudflare: one Worker serves the app and the API.
+#   1. npx wrangler login
+#   2. npx wrangler kv namespace create STORES     → paste the id below
+#   3. npx wrangler secret put TMDB_API_KEY         → paste your TMDB key
+#   4. npx wrangler deploy
+name = "shelf-life"
+main = "worker/worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "."
+
+[[kv_namespaces]]
+binding = "STORES"
+id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"

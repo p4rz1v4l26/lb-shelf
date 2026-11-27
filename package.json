@@ -1,0 +1,16 @@
+{
+  "name": "lb-shelf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Walk through anyone's Letterboxd like it's a 90s video store.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

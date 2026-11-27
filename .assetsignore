@@ -1,0 +1,17 @@
+server.js
+worker
+stores
+.env
+.env.example
+.tmdb-cache.json
+wrangler.toml
+package.json
+README.md
+.gitignore
+.assetsignore
+node_modules
+.wrangler
+.DS_Store
+api
+vercel.json
+.vercelignore
