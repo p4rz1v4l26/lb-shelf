@@ -112,6 +112,9 @@ html, body { margin: 0; height: 100%; background: #1a130d; color: var(--ink); fo
 .credits .made { margin-top: 10px; font-size: 13px; color: var(--ink); }
 .credits .made sub { font-size: 0.72em; color: var(--muted); }
 .credits .heart { color: var(--red); }
+.credits .oss { margin-top: 6px; font-size: 12px; }
+.credits .oss a { color: var(--red); font-weight: 700; text-decoration: none; }
+.credits .oss a:hover { text-decoration: underline; }
 .credits.small { margin-top: 16px; padding-top: 10px; font-size: 11px; }
 
 /* loading: a VCR on-screen display */

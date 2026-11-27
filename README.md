@@ -113,6 +113,9 @@ wrangler.toml, .assetsignore   Cloudflare deploy config
 vendor/, fonts/           three.js r170, fflate, and the fonts (Japanese fonts subset to the characters used), bundled so it works offline
 ```
 
+## Contributing
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run it locally and the ground rules (no scraping Letterboxd, privacy by default, credit TMDB, keep it free).
+
 ## Credits
 - Posters and film data: [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB. The TMDB logo is shown in the lobby and the pause menu, as their attribution rules require.
 - Diaries: each member's public Letterboxd RSS feed, or their own Letterboxd data export.
