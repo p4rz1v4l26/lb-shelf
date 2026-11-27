@@ -2,7 +2,7 @@
 
 Walk through anyone's Letterboxd like an old neighbourhood Japanese rental shop (レンタルビデオ). Every film they've logged sits face-out on wooden shelves, with TMDB poster art. Pick up a tape and flip it over to see the rating, review and watch date on the back.
 
-**Try it:** [shelf-life-v1.vercel.app](https://shelf-life-v1.vercel.app)
+**Try it:** [https://lb-shelf.parzival.site/](https://https://lb-shelf.parzival.site/)
 
 ## Run it locally
 
